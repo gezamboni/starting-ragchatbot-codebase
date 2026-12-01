@@ -17,10 +17,32 @@ document.addEventListener('DOMContentLoaded', () => {
     totalCourses = document.getElementById('totalCourses');
     courseTitles = document.getElementById('courseTitles');
     
+    setupTheme();
     setupEventListeners();
     createNewSession();
     loadCourseStats();
 });
+
+// Theme toggle
+function setupTheme() {
+    const toggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+
+    const apply = (theme) => {
+        root.setAttribute('data-theme', theme);
+        toggle.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+        toggle.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+    };
+    apply(root.getAttribute('data-theme') || 'dark');
+
+    toggle.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.classList.add('theme-transition');
+        apply(next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        setTimeout(() => root.classList.remove('theme-transition'), 350);
+    });
+}
 
 // Event Listeners
 function setupEventListeners() {
