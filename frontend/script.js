@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     totalCourses = document.getElementById('totalCourses');
     courseTitles = document.getElementById('courseTitles');
     
+    setupThemeToggle();
     setupEventListeners();
     createNewSession();
     loadCourseStats();
@@ -188,4 +189,29 @@ async function loadCourseStats() {
             courseTitles.innerHTML = '<span class="error">Failed to load courses</span>';
         }
     }
+}
+
+// Theme toggle (dark/light)
+function setupThemeToggle() {
+    const btn = document.getElementById('themeToggle');
+    const root = document.documentElement;
+
+    const current = () => root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const syncLabel = () => {
+        const next = current() === 'light' ? 'dark' : 'light';
+        btn.setAttribute('aria-label', `Switch to ${next} theme`);
+        btn.setAttribute('aria-pressed', String(current() === 'light'));
+    };
+
+    syncLabel();
+
+    // A native <button> already handles Enter/Space for keyboard users.
+    btn.addEventListener('click', () => {
+        const next = current() === 'light' ? 'dark' : 'light';
+        root.classList.add('theme-transition');
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        syncLabel();
+        setTimeout(() => root.classList.remove('theme-transition'), 400);
+    });
 }
